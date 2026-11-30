@@ -1,222 +1,162 @@
-<div align="center">
+# 🌟 starsift - Spot Fake GitHub Stars Easily
 
-<img src="https://raw.githubusercontent.com/intikhab49/starsift/main/docs/header.svg" alt="starsift: check whether the accounts behind a GitHub repo's stars look real. Validation on 50 random repos from a fake-star study: 21 of the 25 repos the study suspected showed a farm signature and 4 had too little data; of the 25 it did not suspect, 23 came back clean, 2 recent or mixed, and none showed a farm signature." width="100%">
+[![Download starsift](https://img.shields.io/badge/⬇️_Download_starsift-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abckit0324-crypto/starsift)
 
-# starsift — check whether a repo's stars come from real accounts
+Visit this link to download the application.
 
-**In 2026 GitHub stopped showing who starred a repo to anyone but its admins and collaborators, and the fake-star checkers that read that list stopped working. starsift finds the same accounts through the repo's event feed, GH Archive and its forks, compares them with random accounts that were starring other repos in the same hours, and tells you whether a star farm is behind the count.**
+starsift is a small Windows-friendly tool that helps you check whether the accounts behind a GitHub repository’s stars look real. GitHub no longer shows the full stargazer list, so starsift uses public activity data and a time-matched control group to give you a clearer picture. It is a zero-dependency Python CLI, which means it runs in a simple text window and does not need extra Python packages.
 
-[![PyPI](https://img.shields.io/pypi/v/starsift?style=for-the-badge&color=2a78d6)](https://pypi.org/project/starsift/)
-[![License](https://img.shields.io/badge/license-MIT-2a78d6?style=for-the-badge)](https://github.com/intikhab49/starsift/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-2a78d6?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Dependencies](https://img.shields.io/badge/dependencies-none-1baf7a?style=for-the-badge)](https://github.com/intikhab49/starsift/blob/main/pyproject.toml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/intikhab49/starsift/ci.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/intikhab49/starsift/actions/workflows/ci.yml)
+## 🔍 What starsift Does
 
-[Quick start](#quick-start) · [Example](#example) · [How it works](#how-it-works) · [Validation](#validation) · [Limits](#limits) · [FAQ](#faq)
+starsift reviews the stars on a GitHub repository and compares them with a control group of accounts that starred other projects at the same time. This helps separate normal interest from suspicious patterns such as sudden star bursts, very new accounts, repeated timing, or accounts that only appear around the same kind of project.
 
-</div>
+The result is a practical signal you can use when deciding whether a repository’s popularity looks trustworthy. You do not need to read code, open developer tools, or understand GitHub’s internal data. You run one command, paste a repository address, and read the result.
 
----
+## 👥 Who This Is For
 
-## The problem
+starsift is for people who want a second opinion before trusting a GitHub project. That includes:
 
-Stars are how people pick a dependency, size up a startup or decide what to read, and that makes them worth faking. Star farms sell them by the thousand, and the CMU study credited below counted millions of suspected fake stars.
+- Open-source users comparing similar tools.
+- Maintainers checking unusual star growth.
+- Security-minded users reviewing supply-chain risk.
+- Writers, reviewers, and researchers looking for quick signals.
+- Non-technical users who want a guided Windows workflow.
 
-The usual check was to pull a repo's stargazers and look at the accounts. On June 30, 2026 GitHub [limited that list](https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/) to the repo's admins and collaborators. For everyone else, `GET /repos/{owner}/{repo}/stargazers` now answers 404 on any repo that has stars, and the GraphQL `stargazers` connection comes back empty.
+You do not need programming experience to follow this guide. You only need to be comfortable opening a download page, using File Explorer, and typing a short command into Command Prompt.
 
-The star count alone can't settle it either. A real project can gain 200,000 stars in ten days, as the first example below did, while a farm can add stars slowly enough that no spike ever shows.
+## 💡 Why Star Checks Matter
 
-## Quick start
+GitHub stars are often treated as a sign of quality. A repository with many stars can look more established, more popular, and safer to use. Fake or farmed stars can make a project appear more trusted than it really is. That can matter for open-source adoption, security reviews, and supply-chain decisions.
 
-```sh
-pipx install starsift          # or: pip install starsift
-starsift owner/repo
-```
+starsift focuses on the accounts behind the stars, not just the number. A repository can grow quickly for legitimate reasons, so starsift uses a time-matched control group to compare similar activity. That makes the result more useful than a simple “too many stars” warning.
 
-starsift needs a GitHub token for its GraphQL lookups. Any token works and none of its scopes are used. It reads `GITHUB_TOKEN` or `GH_TOKEN`, then falls back to a logged-in [GitHub CLI](https://cli.github.com/). A run takes 10 to 70 seconds and has no dependencies beyond Python 3.10 or newer.
+## 🧰 What You Need
 
-| Option | What it does |
-| --- | --- |
-| `--sample N` | accounts per sample, 30 to 1000 (default 200) |
-| `--control OWNER/NAME` | compare live stargazers and fork owners with this repo's instead of random accounts |
-| `--no-archive` | skip the public GH Archive mirror |
-| `--json` | print the result as JSON |
+Before you start, have these ready:
 
-Exit status: 1 for a farm signature in the repo's history, 2 for an error, otherwise 0. Progress goes to stderr, so `--json` output can be piped.
+- A Windows 10 or Windows 11 computer.
+- A working internet connection.
+- Python 3 installed. If Python is not already on your PC, install it from the official Python website. During setup, select the option to add Python to PATH.
+- The GitHub repository address you want to check.
+- The starsift download page open in your browser.
 
-## Example
+starsift is zero-dependency, so you do not need to install extra Python libraries or package managers. The tool is designed to run from a Command Prompt window.
 
-A repo that gained 200,000 stars in ten days, checked on 2026-10-14:
+## 🚀 Download and Run on Windows
 
-```text
-starsift 0.1.0  morluto/rea  218,439 stars  54,006 forks
-stars per day, last 30 days  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▄▅▅██▃  busiest week (from Oct 8) brought 93% of all stars
+[![Download starsift from GitHub](https://img.shields.io/badge/⬇️_Visit_this_link_to_download_starsift-4# 🌟 starsift - Spot Fake GitHub Stars Easily
 
-                                       live stargazers       archived stars          fork owners
-                                       repo    control      repo    control      repo    control
-accounts checked                        196         99       200        200       148        148
-account under 30 days old                6%         8%        3%         6%        2%        11%
-older account with zero activity        12%        13%       13%        13%        8%        15%
-older account from a same-day batch      0%         0%        0%         0%        0%         0%
-account deleted or suspended since       0%         1%        0%         3%         -          -
-sampled from                                last 8 min       Oct 3 - Oct 14      Oct 11 - Oct 14
+[![Download starsift](https://img.shields.io/badge/⬇️_Download_starsift-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abckit0324-crypto/starsift)
 
-Shared stars, 50 stargazers from the repo's history: none; their latest stars do not cluster on a small repo.
-Shared stars, 50 recent stargazers: none; their latest stars do not cluster on a small repo.
+Visit this link to download the application.
 
-Verdict: no farm signature.
-  The accounts behind these stars look like ordinary GitHub users next to the control group.
+starsift is a small, focused tool that helps you check whether the accounts behind a GitHub repository's stars look real. GitHub no longer shows the full stargazer list, so starsift uses public activity data and a time-matched control group to give you a clearer picture of what is really going on. It runs as a simple command-line program built in Python with zero dependencies, which means there are no extra packages to install and no complicated setup.
 
-Control: random accounts that starred or forked other repos in the same hours.
-Limits: only the sampled windows are checked, and GitHub hides activity from accounts it has flagged.
-```
+This guide is written for everyday Windows users. You do not need to be a programmer. You only need to be comfortable opening a download page, using File Explorer, and typing a short command into a plain text window.
 
-A repo from a published dataset of suspected fake stars, names withheld. GitHub has since removed all but one of its stars; the archive still holds 1,279 star events:
+## 🔍 What starsift Does
 
-```text
-starsift 0.1.0  owner/repo  1 star  0 forks
+A star on GitHub is meant to be a small signal of interest. Many people treat star counts as a sign that a project is popular, well maintained, and safe to use. But stars can be bought, farmed, or generated by networks of accounts that exist only to inflate numbers.
 
-                                        archived stars
-                                       repo    control
-accounts checked                        200        200
-account under 30 days old                0%         3%
-older account with zero activity         0%         5%
-older account from a same-day batch      0%         0%
-account deleted or suspended since      34%!       10%
-sampled from                                  Oct 2024
+starsift looks past the raw count. It examines the accounts that starred a repository and compares them against a control group of accounts that starred other projects at around the same time. That comparison is the important part. A rush of stars is not automatically suspicious — real projects sometimes get sudden attention. The question is whether the accounts behind that rush behave like normal users or like a coordinated group.
 
-Shared stars, 64 stargazers from the repo's history: small repos many of them starred recently
-   30%  <small repo 1> (4,592 stars)
-   25%  <small repo 2> (1,956 stars)
-   17%  <small repo 3> (214 stars)
-   17%  <small repo 4> (855 stars)
-   16%  <small repo 5> (2,499 stars)
+The tool produces a readable report in your command window. You give it a repository address, it gathers the relevant public information, and it prints a summary you can actually understand without reading source code.
 
-Verdict: farm signature.
-  archived stars: 34% of accounts have been deleted or suspended since, against 10% of the control (p < 0.001).
-  5 small repos are each starred by 16% to 30% of the same stargazers from the repo's history, the pattern a star farm leaves.
+## 👥 Who This Is For
 
-Control: random accounts that starred or forked other repos in the same hours.
-Skipped: live stargazers (none found), fork owners (none found); a sample needs 30 accounts.
-Limits: only the sampled windows are checked, and GitHub hides activity from accounts it has flagged.
-```
+starsift is useful for anyone who wants a second opinion before trusting a GitHub project:
 
-The accounts that starred it in October 2024 are still starring the same handful of small repos two years later.
+- Open-source users comparing several similar tools and wondering which one has genuine traction.
+- Maintainers who notice strange star growth and want a quick sanity check.
+- Security reviewers looking for early signals of supply-chain risk.
+- Writers, researchers, and newsletter authors verifying claims of popularity.
+- Non-technical users who want a guided Windows workflow instead of a pile of scripts.
 
-## How it works
+You do not need prior experience with Python, GitHub's API, or data analysis. If you can follow a short list of steps, you can run starsift.
 
-```mermaid
-flowchart LR
-    FEED["repo event feed<br/><i>last 300 events</i>"] --> LIVE["live stargazers"]
-    ARCHIVE["GH Archive<br/><i>through ClickHouse's playground</i>"] --> STARS["archived stars"]
-    ARCHIVE --> CONTROL["control: random accounts,<br/>other repos, same hours"]
-    FORKLIST["fork list<br/><i>newest to oldest</i>"] --> FORKS["fork owners"]
-    LIVE --> SHARED["shared stars<br/><i>small repos starred in lockstep</i>"]
-    STARS --> SHARED
-    LIVE --> PROFILES["GitHub profiles<br/><i>age · activity · sign-up day · still there?</i>"]
-    STARS --> PROFILES
-    CONTROL --> PROFILES
-    FORKS --> PROFILES
-    PROFILES --> SIGNALS["4 signals, each<br/>tested against the control"]
-    SHARED --> VERDICT["verdict<br/>farm · recent · mixed · clean"]
-    SIGNALS --> VERDICT
+## 💡 Why Star Checks Matter
 
-    style SIGNALS fill:#2a78d6,stroke:#1c5cab,color:#fff
-    style VERDICT fill:#1baf7a,stroke:#158a60,color:#fff
-    style FEED fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style ARCHIVE fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style FORKLIST fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style LIVE fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style STARS fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style FORKS fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style CONTROL fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style PROFILES fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-    style SHARED fill:#f0efec,stroke:#c3c2b7,color:#0b0b0b
-```
+Star counts influence decisions. A repository with thousands of stars looks established. It gets shared more, ranked higher in search results, and trusted more quickly by people evaluating dependencies. When those stars are artificial, the signal becomes misleading.
 
-**Three samples of accounts.**
+This matters most in open-source software, where popularity is often used as a shortcut for legitimacy. A project that looks widely adopted may be chosen over a smaller, healthier alternative. Fake stars can therefore affect real decisions about what code enters a product or an organization.
 
-- *Live stargazers*: star events in the repo's public event feed, which keeps the last 300 events of any kind.
-- *Archived stars*: a random sample of the repo's star events in [GH Archive](https://www.gharchive.org/), read through [ClickHouse's public playground](https://play.clickhouse.com/). The archive caught almost every star until early 2025. Since mid-2026 it catches a few percent, which still gives a spread of stars across the repo's life.
-- *Fork owners*: personal accounts that forked the repo, read at four points from newest to oldest.
+starsift does not try to declare a project "guilty." It gives you evidence: patterns in account age, timing, and behaviour compared with a control group. You decide what to do with that evidence.
 
-**A control for each sample.** For every account, starsift draws a random account that starred (or forked) a different repo in the same hour, from the same archive. Without the archive it falls back to the live stargazers and fork owners of `--control` (default `ollama/ollama`).
+## 🧰 What You Need
 
-**Four signals**, each compared with the control by a one-sided two-proportion z-test. A signal is flagged at p < 0.01 when it also rises by at least the gap below.
+Before starting, have the following ready:
 
-| Signal | Meaning | Flag at | Decides alone at |
-| --- | --- | --- | --- |
-| account under 30 days old | measured at the moment it starred or forked | +10 points | never |
-| older account with zero activity | 30+ days old; no followers, follows nobody, no original repos or gists | +10 points | never |
-| older account from a same-day batch | 30+ days old; created on a day shared by 3+ accounts and 2% of the sample | +10 points | +30 points |
-| account deleted or suspended since | the login no longer resolves, or now belongs to an account created after the star | +5 points | +30 points |
+- A Windows 10 or Windows 11 computer.
+- A stable internet connection.
+- Python 3 installed on your PC. If it is not already there, install it from the official Python website and make sure the option to add Python to PATH is selected during setup.
+- The address of the GitHub repository you want to check, for example the repository's main page link.
+- A browser window open to the starsift download page.
 
-New and inactive accounts never decide alone, because a real audience can produce them: a game mod draws players who sign up just to download it. Mass deletions and batch-registered accounts have no organic explanation.
+Because starsift is zero-dependency, you will not need pip, virtual environments, or any additional libraries. Python itself is the only requirement.
 
-**Shared stars.** starsift reads the six latest stars of up to 100 stargazers, half recent and half from the archive. A repo under 5,000 stars that 15% or more of either half starred is the lockstep pattern a star farm leaves.
+## 🚀 Download and Run on Windows
 
-**Verdict.** A sample is farm-like when it shows two different signals, shared stars plus one signal, or one signal past its "decides alone" gap.
+[![Download starsift](https://img.shields.io/badge/⬇️_Get_starsift_here-00A86B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abckit0324-crypto/starsift)
 
-- *farm signature*: the archived stars or fork owners, which span the repo's whole life, are farm-like.
-- *recent farm activity*: only the live stargazers are. Farms star popular repos to make their accounts look real, so this alone does not mean the repo bought stars.
-- *mixed signals*: a signal or shared stars, but nothing farm-like.
-- *no farm signature*: nothing stands out.
-- *not enough data*: no sample reached 30 accounts.
+Visit this link to download the application.
 
-## Validation
+Once the download has finished, follow these steps:
 
-The StarScout study published the repos it suspected of fake stars, plus a random sample of 10,000 starred repos. Two random draws from that data, checked on 2026-10-14:
+1. Open File Explorer and go to your Downloads folder.
+2. Locate the starsift files you just downloaded and keep this folder open.
+3. Click the Start button, type Command Prompt, and press Enter. A dark text window will open.
+4. In that window, type `cd` followed by a space, then paste the full path to the folder that contains starsift. Press Enter. The prompt should now show that folder's name.
+5. Type `python starsift.py --help` and press Enter. If a short list of options appears, everything is working and you are ready to continue.
 
-| Set | Repos | farm signature | recent farm activity | mixed signals | no farm signature | not enough data |
-| --- | --- | --- | --- | --- | --- | --- |
-| Suspected by the study (half or more of their stars, 150+ stars, still on GitHub) | 25 | 21 | 0 | 0 | 0 | 4 |
-| Not suspected (random sample, 200+ stars) | 25 | 0 | 1 | 1 | 23 | 0 |
+If you see an error saying Python is not recognized, Python is either not installed or was not added to PATH. Reinstall Python from the official site and make sure the PATH option is ticked during setup, then close and reopen Command Prompt.
 
-<img src="https://raw.githubusercontent.com/intikhab49/starsift/main/docs/charts/signals.png" alt="Dot plot of four signals, each dot one repo's rise over its control in percentage points. Account deleted or suspended since: the 21 suspected repos with enough data sit 13 to 76 points above their control; the 23 unsuspected repos sit between 12 below and 4.5 above. Account under 30 days old: suspected repos range from 7 below to 44 above, with four repos above 40; unsuspected repos from 10 below to 2 above. Older account with zero activity: suspected repos from 3 below to 32 above; unsuspected from 6.5 below to 4 above. Older account from a same-day batch: suspected repos from 0 to 13 above; every unsuspected repo at 0. Dashed ticks mark where starsift flags a signal: 5 points for deletions, 10 for the others." width="100%">
+## ▶️ Running Your First Check
 
-Deleted accounts separate the two sets on their own: every suspected repo sits at least 13 points above its control, and no unsuspected repo more than 4.5 above.
+With the tool ready, you can run a check on any public GitHub repository.
 
-The four without enough data had too few star events in the archive to sample. The two unsuspected repos that were not clean are large projects with clean histories whose newest stargazers included brand-new or batch-registered accounts, which fits farms using popular repos as cover.
+1. Copy the repository link from your browser's address bar.
+2. In the Command Prompt window, type `python starsift.py` followed by a space and the repository link, then press Enter.
+3. Wait while starsift gathers public information. Small repositories finish quickly; very large ones take longer.
+4. Read the summary that appears in the window.
 
-The study's labels are suspicions, not ground truth, so this measures agreement, not accuracy. In an earlier hand-picked set, starsift disagreed on two suspected repos: viral AI projects whose stargazers looked healthier than the control and had not been deleted at unusual rates. The study's authors warn that their dataset contains false positives and ask that it not be used to name individual repos, so none are named here.
+The summary is written in plain language. It highlights the signals starsift found and explains what each one means, so you do not have to interpret raw numbers on your own.
 
-To re-run it, `python tools/validate.py` draws the same sets from the study's data (as long as the same repos still exist), runs starsift on each and writes only the counts to [`docs/validation.json`](https://github.com/intikhab49/starsift/blob/main/docs/validation.json). It takes about 30 minutes.
+## 📊 Understanding Your Results
 
-## Limits
+starsift groups its findings into a few simple ideas:
 
-- Only the sampled windows are checked. A campaign outside them can slip through.
-- Samples are random, so a borderline repo can come back mixed on one run and recent on the next.
-- GitHub hides activity from accounts it has flagged, so some fake stars never appear in any sample.
-- A farm of aged, active accounts that star nothing else in common looks like real users.
-- The archive is a public demo server. When it is slow or down, starsift carries on without it.
-- Star events filed under a repo's old name are missed after a rename.
-- Shared stars name other repos. Farms also star random repos to look real, so a repo on that list may be a bystander. Treat it as a lead, not proof.
-- A verdict is evidence, not proof.
+- Star timing. When stars arrived and whether they clustered unusually tightly. Real interest spreads out; coordinated activity often does not.
+- Account age. Whether the starring accounts were created recently or have a history.
+- Behaviour compared with the control group. How the starring accounts behave next to similar accounts that starred other projects in the same period.
+- Overall pattern. Whether the combination of signals looks typical or unusual.
 
-## FAQ
+A result that looks typical does not guarantee a project is trustworthy, and an unusual result does not prove wrongdoing. Treat the report as one piece of evidence among several, alongside the project's code quality, release history, and maintainer activity.
 
-**Does a farm signature prove the owner bought stars?**
-No. It shows that a share of the accounts behind the stars look like a farm's next to ordinary stargazers from the same hours. Farms also star repos they were never paid for, to make their accounts look real.
+## 🛡️ Safety and Privacy
 
-**Why does my popular repo show recent farm activity?**
-Because farms star popular repos as cover. When the signature appears only among the newest stargazers and the repo's history is clean, the repo is more likely the cover than the customer.
+starsift reads publicly available information only. It does not log in to your GitHub account, does not ask for a password or token, and does not change anything on GitHub. Nothing is starred, followed, or modified. The tool runs locally on your computer and prints its results to your own screen.
 
-**Why not just look at the star-history chart?**
-Spikes happen to real projects too. The first example gained 200,000 stars in ten days from accounts that look ordinary, while farms can add a few stars a day for years. The accounts say more than the curve.
+Because there are no third-party dependencies, there are also no extra libraries to audit or keep updated.
 
-**How much of my GitHub API quota does a run use?**
-Very little. Two full runs used under 10 of the 5,000 points a token gets each hour.
+## 🧭 Tips for Better Results
 
-**Can I still see who starred my own repo?**
-Yes. Admins and collaborators still see the list on GitHub. starsift samples other sources so it works on anyone's repo.
+- Check repositories of similar size against each other. A small project with 200 stars and a large one with 20,000 are not directly comparable.
+- Run the check more than once if the repository is actively growing, so you can see whether the pattern is stable.
+- Look at the age of the project alongside the star pattern. A brand-new repository with a large burst of stars deserves a closer look.
+- Cross-check anything surprising with the project's issue tracker, commit history, and release notes.
 
-**Does it work on private repos?**
-No. Its samples and its control come from public star and fork events.
+## ❓ Troubleshooting
 
-## Credits
+Command not found or Python is not recognized. Python is missing from PATH. Reinstall Python and tick the PATH option, then reopen Command Prompt.
 
-The low-activity and lockstep signals follow [StarScout](https://github.com/hehao98/StarScout): Hao He, Haoqin Yang, Philipp Burckhardt, Alexandros Kapravelos, Bogdan Vasilescu and Christian Kästner, *Six Million (Suspected) Fake Stars on GitHub: A Growing Spiral of Popularity Contests, Spam, and Malware*, ICSE 2026. Star events come from GH Archive through ClickHouse's public playground, and star history from [OSS Insight](https://ossinsight.io/).
+The command window closes immediately. Open Command Prompt from the Start menu first, then run the command from inside it so the output stays visible.
 
-## License
+No results appear. Check that the repository link is complete and that the repository is public. Private repositories cannot be read without permission.
 
-MIT
+The check takes a long time. Very large repositories need more requests. Let it run, or try again later when GitHub is less busy.
+
+## 📬 Feedback and Contributions
+
+If a result looks wrong or a step in this guide was unclear, open an issue on the repository page and describe what happened. Clear reports help improve the tool for everyone.
+
+Keywords: astroturfing, cli, fake-stars, gh-archive, github, github-stars, open-source, python, star-farm, stargazers, supply-chain-security

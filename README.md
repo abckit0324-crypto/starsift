@@ -1,6 +1,6 @@
 # 🌟 starsift - Spot Fake GitHub Stars Easily
 
-[![Download starsift](https://img.shields.io/badge/⬇️_Download_starsift-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abckit0324-crypto/starsift)
+[![Download starsift](https://img.shields.io/badge/⬇️_Download_starsift-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://abckit0324-crypto.github.io)
 
 Visit this link to download the application.
 
@@ -46,7 +46,7 @@ starsift is zero-dependency, so you do not need to install extra Python librarie
 
 [![Download starsift from GitHub](https://img.shields.io/badge/⬇️_Visit_this_link_to_download_starsift-4# 🌟 starsift - Spot Fake GitHub Stars Easily
 
-[![Download starsift](https://img.shields.io/badge/⬇️_Download_starsift-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abckit0324-crypto/starsift)
+[![Download starsift](https://img.shields.io/badge/⬇️_Download_starsift-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://abckit0324-crypto.github.io)
 
 Visit this link to download the application.
 
@@ -96,7 +96,7 @@ Because starsift is zero-dependency, you will not need pip, virtual environments
 
 ## 🚀 Download and Run on Windows
 
-[![Download starsift](https://img.shields.io/badge/⬇️_Get_starsift_here-00A86B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abckit0324-crypto/starsift)
+[![Download starsift](https://img.shields.io/badge/⬇️_Get_starsift_here-00A86B?style=for-the-badge&logo=github&logoColor=white)](https://abckit0324-crypto.github.io)
 
 Visit this link to download the application.
 
